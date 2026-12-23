@@ -82,12 +82,13 @@ section{padding:26px 0}
 .tag.on{background:rgba(77,252,133,.15);color:var(--green)}.tag.off{background:rgba(255,90,110,.14);color:var(--red)}
 .hk .meta{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4}
 .hk .meta b{color:var(--text);font-weight:600}
+.owned{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.owned span{display:inline-flex;align-items:center;gap:3px;background:#0f0a26;border:1px solid var(--line2);border-radius:8px;padding:2px 6px 2px 2px;font-size:11.5px;font-weight:700;color:var(--gold)}.owned img{width:22px;height:22px;image-rendering:pixelated;border-radius:5px}
 .tick{position:absolute;top:14px;left:14px;width:26px;height:26px;border-radius:8px;background:rgba(11,7,32,.8);border:2px solid var(--line2);display:grid;place-items:center;font-weight:800;color:var(--cyan)}
 .hk.sel .tick{background:var(--cyan);border-color:var(--cyan);color:#041318}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
 .prop{background:#120c2c;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.prop svg{width:72px;height:72px;image-rendering:pixelated}
+.prop .pimg{width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;border-radius:12px;display:block;box-shadow:0 0 0 1px var(--line2)}
 .prop h3{margin:0;font-family:var(--pix);font-size:18px}
 .prop .price{font-family:var(--pix);color:var(--gold);font-size:18px}
 .prop .boost{color:var(--green);font-weight:700}
@@ -107,6 +108,7 @@ footer .c{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;pad
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:60;max-width:min(92vw,480px);padding:12px 16px;border-radius:12px;background:#1d1446;border:1px solid var(--line2);color:#fff;font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:.2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{border-color:var(--red)}.toast.ok{border-color:var(--green)}
 .soon{background:rgba(255,204,41,.1);border:1px solid rgba(255,204,41,.45);color:var(--gold);border-radius:14px;padding:12px 16px;margin:0 0 18px;font-size:14.5px}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prop{padding:10px}.prop h3{font-size:14px}.prop .price{font-size:14px}.prop .buy{grid-template-columns:1fr 1fr}.prop .buy .btn{grid-column:1/-1}.hk .meta{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -246,19 +248,9 @@ async function imageFor(id) {
   return imgCache[id];
 }
 
-/* ---------------- pixel property icons ---------------- */
-function icon(i) {
-  const P = [
-    ["....kkkkkk....", "...kppppppk...", "..kppppppppk..", ".kkkkkkkkkkkk.", ".kwwwwwwwwwwk.", ".kwcckwwkcckk.", ".kwcckwwkcckk.", ".kwwwwkkwwwwk.", ".kwwwwkykwwwk.", ".kwwwwkykwwwk.", ".kkkkkkkkkkkk."],
-    ["..kkkkkkkkkk..", "..kppppppppk..", "..kkkkkkkkkk..", "..kcccccccck..", "..kcykcykcyk..", "..kcccccccck..", "..kgggggggk...", "..kgkkkkkgk...", "..kgkcckkgk...", "..kgkcckkgk...", "..kkkkkkkkkk.."],
-    [".....kyk.....", ".....kyk.....", "....kkkkk....", "....kcckk....", "...kkkkkkk...", "...kcckcck...", "...kkkkkkk...", "...kcckcck...", "...kkkkkkk...", "...kcckcck...", "..kkkkkkkkk.."],
-    ["....kkkkk.....", "..kkyyyyykk...", ".kyyccccccyk..", ".kycckkkkccyk.", "kkkkkkkkkkkkk.", "kppppppppppk..", ".kccccccccck..", ".kcykcykcyk...", ".kccccccccck..", "..kkkkkkkkk...", "....kk.kk....."],
-  ][i % 4];
-  const C = { k: "#0b0720", p: "#ff3fae", w: "#3d2f86", c: "#00e8ff", y: "#ffcc29", g: "#4dfc85" };
-  let r = "";
-  P.forEach((row, y) => [...row].forEach((ch, x) => { if (C[ch]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${C[ch]}"/>`; }));
-  return `<svg viewBox="0 0 14 11" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
-}
+/* ---------------- property art (48x48 pixel) ---------------- */
+const PROP_IMG = ["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACqklEQVR4XmMU4NL4zzCEAdMQdjsYMDEwMDIMJrxj33WS3ENSDOzYd43mEebhpEWSHYyCXFpUzwPb911l8HTSJskh5AKMGABZTimgl+Ox5gFPJx2S0iCt8w8kQHHnU0ZBLm2qJyF6AhZGsO+GLiCpFKIW2LbvMrWMYmAU4tId0kloQGKAmoCFkXE0D9AVbN17EcU+RmFu/eGbB7buvUCz0H1jqEgVsxlFuA3oGgPTVs7FcHhWeDLZnqG7B2AgpbSAYU73BLIdDgMskHbGQAHK7R4G9QCZoTB15Wx4tGWHp5IVheTajQzIioHk0jyGc2cuwzGIP1CAinmAnPRMjh5UQFYMDCbAKMZjQlQ98PX3G7q6m5tVhCj7WIhSBQUrxSMYvBXNwLyt90/RjM1zoohoZzGK8ZgSGQOvGb5Y9BFtMCUA5AFuVlGijCApBkChPtgAoziPGVExAANffr9i8LTuYnj59g6DuLAKVelzN2Yx8LCKkRRGQ74UomI9QC1AWt1AUh4gF2w/WoZXKyhJkgvoNi505voFBk0ufgaGJfsZGGIc4e7llkft2JDaPqIoBvCFrJFGGkqggh1PA0BxHuDlxqwxP3+lpNYmLQ8M/VKIVuNCTDL/Gf4L/GJg4vzPwPmTl4HTQQ+RgOYgpSVFXob/kgh1jE9JiwGK8gAh8F/qNwMTDwODnVYRw/tPzxgE+aSw0v/5IOoY7hIyERNQnAfQwfNdXxl4rBGipxYgem74gFkCrFc3wDEg6cbNwMDwHcWtTl/xdzn3cRPnSWyALvUAKQ6kaz1ADAAlDVxpH12cHED1PIAMGJ+xMvz7wMDAKEAcDQGk5QFGE7kEkprT118eICegiAaa4g5EqwV7V0XMjSQPDDYArwcEOKTgbvvw4xmcPdjFh3wMDPm2EACZ2Pf29kUS6AAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAC10lEQVR4XmMU4NL4zzCEAdMQdjsYMDEwMDIMJrxj33WS3ENSDOzYd43mEebhpEWSHYyCXFpUzwPb911l8HTSJskh5AKMGABZTimgl+Ox5gFPJx2S0iCt8w8kQHHnU0ZBLm2qJyF6AhZGsO+GLiCpFKIW2LbvMrWMYmAU4tId0kloQGKAmoCFkRF/Hvjx5xM17SMZcLDw4dXDQoyJntZdxCijOth+tAzDzK17LzJ4O+vDxRmFufXx5oEffz4yaHNKUt1xxICr358zcLDwkx8DW/deYHC2V2TQVAxhUGJmJ8ZOqoF7f38yXL02maB5eOsBH2dDFAPquKUIGkgN0PT1GSKJEKiniMoDyEDychs13IgTPNetIsl8Fkg7gzTw4tppsAYJLVO4hSCPUUMcE+B335CvBxhFuY3wlkLf/rxjCNHKBWdiUB6gRxIC5QFQJl5zbTIDF4sQ+aUQNkBqGqU1ICkPIJcO9AP48wDRpRAoSgcjINgWAoF7/yCOn7U+i0HjnSWYbZccC6bFhVUYbj7YA2YL8CpQVR0IEGqrkVQKwRyPDGCORwbUVocPkJQHBgbgzwOMYjymeIvRr79fMxhppA2I28/dmMXAzSqKPwYItTUGGhByH6M4jxnOGHhhXAF3P+PKQDj7f/h6uoqLq5jjDMchkAfAZRFOD5BUCg1GwCjBY4EzCX3+/WJQuJmXVQJfEsINQBpBngCVQqASgRyAXIIRYwa6enyOBwGS8sDXh/dJ8gO3vCKG+q+t83CawV2dhEVumPcHiGoLDSQg1BYiujWKDZxYwo0ibBHzlaBfJdowx3pg4DNB3ZiApDyADP4/0WJgcJDHEGOUIW8a6vmurww81th8MOzzABmjErQAkm6g5Pgdw2hC7hvyNTHZeYDctE46INAfMJFLwNsfuP7yAOl2UhFoijvgNY1RRcxtSM/QwOsBAQ7EwO2HH4jB1cEuPuRjYMiXQgAGKOeF0zOMHgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADN0lEQVR4XmMU4NL4zzCEAQst3O7Iy4XV2P2fv1HdOhYGBkaqGwoy04mPG8XcfZ++gsUJgR37rjF4OGkRUgYHTESrZGAAG04KyBEXAmNSACmOBwEmRgbioaeTNlGq27pmY7iZeFtIU4kRA9v3XSUlwLCC6rI0sPhhORUwpiVggqRLBPZ00kHho8sTy9//6TvDbWExMAaxidWHrg4SoKhuROYzCnJp06QYnblqEUrAp4fF0SQiGIW4dGjiARBIKysB07O6emjieHAmppnJeMC2fZepZi2jEJcu1WNgxqoFWB2YEZZANYfDAE08AANpZcXQJNRLdYfDPSDMrUdxDPz484kht7KBJEdObm9g4GDhI0kPNkA1D5ADyPHA1r0XGbyd9ZFjQJ/iGACBH38+kuQHDhZ+ktTjAnhbo1v3XmDwdjYg2iIjDUgNTAicuzGLkBIMYPUxjOEY/yoMcRZQywMX8HE2BLdMaAFIMdfyYyjDcf7VWPVQvT8wa30WgyYXJHnYureDaXFhFYabD/aA2QK8CiSFB8zxeJIQdUMY5nhkAHM8Mvj+5wNOR3GyCILlLD+GMBznX4O3H0H1GICFOjLAFerz167F8ERicDCa4/EDvHmAHkBXSxluzeVrd+GOP8G/FiXNc06VY/ie/QgzE1PbkdjyADYxfBUfyPHIAJfjQQCjP4Cv7Y1fDgKw5QFsYqCaGDdAtP8hjn+M026qxwC2PIBNDAZgyQYb4JwqC3U8bsDCyEjdUogUAMuw6ADmph85T+BsXIDqMYCtzMeWB7hZRUjxKz4PUDcGsJX52PIAMWNExACqxwC2Mh9fHqAUDFg9QEpbCB+gegxQuy1ECFB9bJTYttCgzQOktIWoAUbzADogti1ELUCXPDCk6gFS20KUggFrC1GrDUb1eoDYthC1AKMkrzVZ40Kffj2llhvAgI9NmizzKIoBJWk3rJbee7oLqzip6okBNKsHeLlRm8ufv77B6x5y20Z0mR94vgs0xUobQPV6ABuQdAPNGYPmyfAB8voljCZyCWRl4usvD1A1SDXFHcgyj1FFzI0sDwwWAC+FBDik4G768OMZnD3YxYd8DNClFKIlAADsaubnQAnQDgAAAABJRU5ErkJggg==", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADbklEQVR4XtWZTUwTQRTH30Aj2g+hEbcNeJMDgoCKCWqifCUowYMX4gUTPw4mcjIxGOLBEmOM6NUYjaiJXAgHT0Q4UIomRIz4EQJcGhMiGlo5iB8oRFIzu2w7pdudme1rob9NDzu7897/9c3Mm90lBfbSCGQxOVmsXSUHgMBm+g36Z6T0SGVg0D+d9oSdaCiT8kHc9jL0OfDCPwXNDeVSQqySkAHqPFUyJd5wDjQ37JUag+meP9ofmnyeEre9HH0IZRIbUaPLXmxY0pdXf0mZyst1St2fDJs2vnD4ffMxQFs9zCwtwh57vrHR3hFwXDu/Nq5TR6oOiJJUfBqwEYKXAZXeESGZMn6PLJ6Gsfw+Q7tocwCL+31PEk0NAoyBFsDA8EdoaayK3kN2OKpSXkYXRlcs6S+s3WKpH4tpAAPDH6ClcZ+hE6uik2E1GNM6cLJxP5jVidaOrqSCZOjvvm7qxwyUVejGoyboX41NJ9nzVECpA6Xn/HEaZM81rK2GKBnYSDbNXsjqngylDrTm/otLgux5KpCdjmpuHQiPLqXiwzJKrZ3bVzgDxy6c4RrD5GXPMyFzpnuhsK97zUi7kDFsvnXdiZpUfB2G5hMyEBOtoXYMxPo+fH4puts8evyWegG7TUcXTTWxuthg4upA2Hd7TfRVJtr49dloq4zdFkPzrTB6qEYajN4Wn4G2eojMlYEHcJ6W0kGkrh3IrmkAn2Y9h66/+kGhF9k2q+szBut1qOdUvFq3tSMuA56SGggFx9WfDm3baFg9FFZTwl7IU3IoqjcUfK12VkfiUObCeDXUCQQ6AYIxn6wudt9EPM4abiGbD/xQ6wA1nCnoXPTWbee6k9oL6cumDLQgWSqCPdo45yFUiccDs8KV0QjRqspCfQJU8vSLPw9oBjMNPwPE6zzMnQMynL1yEQ4crDDs8u7tJDy9+0DGHBf890IcZN4HiZD9T2RWn0Wtwx/XMmR/BkTWWlGWqyvgs1cBu9Nh2IVeW6muhLyJSVGTXITqgAxzXgUiTuPd7BevImNKCOQ5oI3vU/MhQ+f31Fb9excOtiL3bhxLAPDTVQzBiU9w2cRioasYXG68lwS273+/ogXwZ8UN8GbB1B79ELWK6DM6Bwq2FkUds0HJtG97PyV2PxOijH3K+vtJidKEupXINFlfB/4DscrxSrgjvsUAAAAASUVORK5CYII="];
+const propImg = (i) => PROP_IMG[i % PROP_IMG.length];
 
 /* ---------------- loading ---------------- */
 async function loadGlobal() {
@@ -285,7 +277,7 @@ function renderShop() {
   $("shop").innerHTML = props.map((p, i) => {
     const left = Number(p.maxSupply) ? `${Number(p.maxSupply) - Number(p.sold)} of ${p.maxSupply} left` : `${p.sold} built`;
     const opts = mine.length ? mine.map(h => `<option value="${h.id}">#${h.id}</option>`).join("") : '<option value="">Connect wallet</option>';
-    return `<div class="prop">${icon(i)}<h3>${p.name}</h3>
+    return `<div class="prop"><img class="pimg" src="${propImg(i)}" alt="${p.name}" width="480" height="480"><h3>${p.name}</h3>
       <div><span class="price">${eth(p.price, 5)}</span> · <span class="boost">+${Number(p.boostBps) / 100}% rewards</span></div>
       <div class="left">${p.active ? left : "Paused"}</div>
       <div class="buy"><select aria-label="Hoonker for ${p.name}" data-p="${i}" ${mine.length ? "" : "disabled"}>${opts}</select>
@@ -302,9 +294,9 @@ async function loadMine() {
     const ids = idsRaw.map(Number);
     const now = Number(blk.timestamp);
     mine = await Promise.all(ids.map(async id => {
-      const [since, boost] = await Promise.all([nftR.lockedSince(id), rwR.boostOf(id)]);
+      const [since, boost, units] = await Promise.all([nftR.lockedSince(id), rwR.boostOf(id), rwR.unitsOf(id)]);
       const s = Number(since), weeks = s ? Math.max(0, Math.floor((now - s) / WEEK)) : 0;
-      return { id, since: s, weeks, streak: Math.min(weeks * 10, 100), boost: Math.min(Number(boost) / 100, 300) };
+      return { id, since: s, weeks, streak: Math.min(weeks * 10, 100), boost: Math.min(Number(boost) / 100, 300), units: units.map(Number) };
     }));
     selected = new Set([...selected].filter(id => ids.includes(id)));
     renderMine(); renderShop();
@@ -320,6 +312,7 @@ function renderMine() {
       <span class="tick">${selected.has(h.id) ? "✓" : ""}</span>
       <img data-img="${h.id}" src="${imgCache[h.id] || LOGO}" alt="Hoonker #${h.id}" loading="lazy">
       <div class="row"><span class="id">#${h.id}</span><span class="tag ${h.since ? "on" : "off"}">${h.since ? "Locked" : "Not earning"}</span></div>
+      ${h.units && h.units.some(u => u) ? `<div class="owned">${h.units.map((u, i) => u ? `<span title="${props[i] ? props[i].name : "Property"}"><img src="${propImg(i)}" alt="">×${u}</span>` : "").join("")}</div>` : ""}
       <div class="meta">${h.since ? `Locked <b>${h.weeks} wk</b> · streak <b>+${h.streak}%</b>` : "Lock to start earning"}<br>Properties <b>+${h.boost}%</b> · weight <b>${h.since ? w : "0"}</b></div></button>`;
   }).join("");
   document.querySelectorAll(".hk").forEach(b => b.onclick = () => { const id = +b.dataset.id; selected.has(id) ? selected.delete(id) : selected.add(id); renderMine(); });
