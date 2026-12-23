@@ -465,7 +465,7 @@ new MutationObserver(() => {                                       // when the l
 }).observe(step1, { subtree: true, attributes: true, attributeFilter: ["class"] });
 $("shareBtn").addEventListener("click", (e) => openPopup(e, $("shareBtn").href));
 renderTasks();
-if (!store.get("me")) openTasks();
+setTimeout(() => { if (!store.get("me") && $("taskModal").hidden && $("hkModal").hidden) openTasks(); }, 5000); // tasks pop-up opens 5 s after arriving
 $("heroGo").addEventListener("click", (e) => { if (!store.get("me")) { e.preventDefault(); openTasks(); } });
 
 // api (demo mode keeps data in this browser only)

@@ -82,7 +82,7 @@ section{padding:26px 0}
 .tag.on{background:rgba(77,252,133,.15);color:var(--green)}.tag.off{background:rgba(255,90,110,.14);color:var(--red)}
 .hk .meta{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4}
 .hk .meta b{color:var(--text);font-weight:600}
-.owned{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.owned span{display:inline-flex;align-items:center;gap:3px;background:#0f0a26;border:1px solid var(--line2);border-radius:8px;padding:2px 6px 2px 2px;font-size:11.5px;font-weight:700;color:var(--gold)}.owned img{width:22px;height:22px;image-rendering:pixelated;border-radius:5px}
+.owned{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.owned .none{color:var(--muted);font-weight:500;padding:3px 8px}.owned span{display:inline-flex;align-items:center;gap:5px;background:#0f0a26;border:1px solid var(--line2);border-radius:8px;padding:2px 6px 2px 2px;font-size:11.5px;font-weight:700;color:var(--gold)}.owned img{width:22px;height:22px;image-rendering:pixelated;border-radius:5px}
 .tick{position:absolute;top:14px;left:14px;width:26px;height:26px;border-radius:8px;background:rgba(11,7,32,.8);border:2px solid var(--line2);display:grid;place-items:center;font-weight:800;color:var(--cyan)}
 .hk.sel .tick{background:var(--cyan);border-color:var(--cyan);color:#041318}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
@@ -93,7 +93,7 @@ section{padding:26px 0}
 .prop .price{font-family:var(--pix);color:var(--gold);font-size:18px}
 .prop .boost{color:var(--green);font-weight:700}
 .prop .left{font-size:12.5px;color:var(--muted)}
-.prop .buy{display:grid;grid-template-columns:minmax(84px,1fr) 64px auto;gap:8px;margin-top:auto}
+.prop .buy{display:grid;grid-template-columns:1fr;gap:8px;margin-top:auto}
 select,input[type=number]{background:#0f0a26;border:1px solid var(--line2);color:var(--text);border-radius:10px;padding:10px;font:inherit;min-height:44px}
 .prop input{width:100%}
 .rules{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin:0;padding:0;list-style:none}
@@ -108,7 +108,7 @@ footer .c{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;pad
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:60;max-width:min(92vw,480px);padding:12px 16px;border-radius:12px;background:#1d1446;border:1px solid var(--line2);color:#fff;font-size:14px;text-align:center;opacity:0;pointer-events:none;transition:.2s}
 .toast.show{opacity:1;transform:translate(-50%,0)}.toast.err{border-color:var(--red)}.toast.ok{border-color:var(--green)}
 .soon{background:rgba(255,204,41,.1);border:1px solid rgba(255,204,41,.45);color:var(--gold);border-radius:14px;padding:12px 16px;margin:0 0 18px;font-size:14.5px}
-@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prop{padding:10px}.prop h3{font-size:14px}.prop .price{font-size:14px}.prop .buy{grid-template-columns:1fr 1fr}.prop .buy .btn{grid-column:1/-1}.hk .meta{font-size:11.5px}}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prop{padding:10px}.prop h3{font-size:14px}.prop .price{font-size:14px}.prop .btn{font-size:13px;padding:7px 6px;white-space:normal;line-height:1.25;text-align:center;flex-direction:column;gap:0}.prop select{font-size:13px;padding:8px 6px}.hk .meta{font-size:11.5px}}
 </style>
 </head>
 <body>
@@ -149,7 +149,7 @@ footer .c{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;pad
   </div></section>
 
   <section><div class="panel">
-    <div class="ph"><h2>Property shop<small>Properties stay with the Hoonker forever, even if you sell it, and boost its weekly share.</small></h2></div>
+    <div class="ph"><h2>Property shop<small>One property per Hoonker. It boosts only that Hoonker and stays with it, even if you sell it. Upgrade by paying the difference.</small></h2></div>
     <div class="shop" id="shop"><div class="empty" style="grid-column:1/-1">Loading properties...</div></div>
     <div class="msg" id="shopMsg" role="status"></div>
   </div></section>
@@ -159,8 +159,8 @@ footer .c{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;pad
     <ul class="rules">
       <li><b>1. Lock</b>Lock your Hoonkers here. Locked Hoonkers earn every week. A Hoonker must be locked for the whole week to count.</li>
       <li><b>2. Hold longer</b>Every full week locked adds +10% to that Hoonker's share, up to +100% after 10 weeks.</li>
-      <li><b>3. Build</b>Properties add a boost to the Hoonker they are bought for, up to +300% in total.</li>
-      <li><b>4. Get paid</b>Every week the holder pool is split by weight: (1 + streak) × (1 + properties). Claim your ETH here.</li>
+      <li><b>3. Build</b>Each Hoonker can own one property, and it boosts only that Hoonker. Upgrade any time by paying just the difference.</li>
+      <li><b>4. Get paid</b>Every week the holder pool is split by weight: (1 + streak) × (1 + property). Claim your ETH here.</li>
       <li><b>Listed? No rewards</b>Locked Hoonkers cannot be listed or sold. Unlock to sell, and you stop earning until you lock again.</li>
       <li><b>Where the ETH comes from</b>A share of every property sale goes into the holder pool. The pool can only be paid out to holders.</li>
     </ul>
@@ -204,8 +204,8 @@ const RW_ABI = [
   "function hasClaimed(uint256,address) view returns (bool)",
   "function boostOf(uint256) view returns (uint256)",
   "function getProperties() view returns (tuple(string name,uint128 price,uint32 boostBps,uint32 maxSupply,uint32 sold,bool active)[])",
-  "function unitsOf(uint256) view returns (uint256[])",
-  "function buyProperty(uint256,uint256,uint256) payable",
+  "function propertyOf(uint256) view returns (bool has,uint256 propertyId)",
+  "function buyProperty(uint256,uint256) payable",
   "function claimMany(uint256[],uint256[],bytes32[][])",
 ];
 const WEEK = 7 * 24 * 3600, WINDOW = 90 * 24 * 3600;
@@ -272,19 +272,38 @@ async function loadGlobal() {
   } catch (e) { console.error(e); toast("Could not reach Robinhood Chain. Refresh in a moment.", "err"); }
 }
 
+function costFor(h, i) {
+  const p = props[i];
+  if (!h) return { ok: false, cost: 0n, why: "Connect wallet" };
+  if (h.prop === i) return { ok: false, cost: 0n, why: "owns this" };
+  if (h.prop >= 0) {
+    const old = props[h.prop];
+    if (p.price <= old.price) return { ok: false, cost: 0n, why: "has " + old.name };
+    return { ok: true, cost: p.price - old.price, upgrade: true };
+  }
+  return { ok: true, cost: p.price, upgrade: false };
+}
+function soldOut(p) { return Number(p.maxSupply) && Number(p.sold) >= Number(p.maxSupply); }
 function renderShop() {
   if (!props.length) { $("shop").innerHTML = '<div class="empty" style="grid-column:1/-1">No properties yet.</div>'; return; }
   $("shop").innerHTML = props.map((p, i) => {
     const left = Number(p.maxSupply) ? `${Number(p.maxSupply) - Number(p.sold)} of ${p.maxSupply} left` : `${p.sold} built`;
-    const opts = mine.length ? mine.map(h => `<option value="${h.id}">#${h.id}</option>`).join("") : '<option value="">Connect wallet</option>';
+    const choices = mine.map(h => ({ h, c: costFor(h, i) }));
+    const firstOk = choices.find(x => x.c.ok);
+    const opts = mine.length ? choices.map(({ h, c }) => `<option value="${h.id}" ${c.ok ? "" : "disabled"} ${firstOk && firstOk.h.id === h.id ? "selected" : ""}>#${h.id}${c.ok ? (c.upgrade ? " · upgrade" : "") : " · " + c.why}</option>`).join("") : '<option value="">Connect wallet</option>';
     return `<div class="prop"><img class="pimg" src="${propImg(i)}" alt="${p.name}" width="480" height="480"><h3>${p.name}</h3>
       <div><span class="price">${eth(p.price, 5)}</span> · <span class="boost">+${Number(p.boostBps) / 100}% rewards</span></div>
-      <div class="left">${p.active ? left : "Paused"}</div>
-      <div class="buy"><select aria-label="Hoonker for ${p.name}" data-p="${i}" ${mine.length ? "" : "disabled"}>${opts}</select>
-      <input type="number" min="1" max="20" value="1" aria-label="How many" data-q="${i}">
-      <button class="btn gold" type="button" data-buy="${i}" ${p.active && account && mine.length ? "" : "disabled"}>Buy</button></div></div>`;
+      <div class="left">${!p.active ? "Paused" : soldOut(p) ? "Sold out" : left}</div>
+      <div class="buy"><select aria-label="Hoonker for ${p.name}" data-p="${i}" ${firstOk ? "" : "disabled"}>${opts}</select>
+      <button class="btn gold" type="button" data-buy="${i}" ${p.active && !soldOut(p) && account && firstOk ? "" : "disabled"}>Buy</button></div></div>`;
   }).join("");
   document.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => buy(+b.dataset.buy));
+  document.querySelectorAll("[data-p]").forEach(sel => { sel.onchange = () => labelBuy(+sel.dataset.p); labelBuy(+sel.dataset.p); });
+}
+function labelBuy(i) {
+  const sel = document.querySelector(`[data-p="${i}"]`), btn = document.querySelector(`[data-buy="${i}"]`);
+  const h = mine.find(x => x.id === +sel.value); const c = costFor(h, i);
+  if (!btn.disabled && c.ok) btn.innerHTML = `${c.upgrade ? "Upgrade" : "Buy"} <span style=\"white-space:nowrap\">· ${eth(c.cost, 5)}</span>`;
 }
 
 async function loadMine() {
@@ -294,12 +313,12 @@ async function loadMine() {
     const ids = idsRaw.map(Number);
     const now = Number(blk.timestamp);
     mine = await Promise.all(ids.map(async id => {
-      const [since, boost, units] = await Promise.all([nftR.lockedSince(id), rwR.boostOf(id), rwR.unitsOf(id)]);
+      const [since, boost, po] = await Promise.all([nftR.lockedSince(id), rwR.boostOf(id), rwR.propertyOf(id)]);
       const s = Number(since), weeks = s ? Math.max(0, Math.floor((now - s) / WEEK)) : 0;
-      return { id, since: s, weeks, streak: Math.min(weeks * 10, 100), boost: Math.min(Number(boost) / 100, 300), units: units.map(Number) };
+      return { id, since: s, weeks, streak: Math.min(weeks * 10, 100), boost: Number(boost) / 100, prop: po.has ? Number(po.propertyId) : -1 };
     }));
     selected = new Set([...selected].filter(id => ids.includes(id)));
-    renderMine(); renderShop();
+    renderShop(); renderMine();
     mine.forEach(async h => { const src = await imageFor(h.id); const im = document.querySelector(`[data-img="${h.id}"]`); if (im) im.src = src; });
   } catch (e) { console.error(e); setMsg("lockMsg", "Could not load your Hoonkers. Refresh the page.", "err"); }
 }
@@ -312,8 +331,8 @@ function renderMine() {
       <span class="tick">${selected.has(h.id) ? "✓" : ""}</span>
       <img data-img="${h.id}" src="${imgCache[h.id] || LOGO}" alt="Hoonker #${h.id}" loading="lazy">
       <div class="row"><span class="id">#${h.id}</span><span class="tag ${h.since ? "on" : "off"}">${h.since ? "Locked" : "Not earning"}</span></div>
-      ${h.units && h.units.some(u => u) ? `<div class="owned">${h.units.map((u, i) => u ? `<span title="${props[i] ? props[i].name : "Property"}"><img src="${propImg(i)}" alt="">×${u}</span>` : "").join("")}</div>` : ""}
-      <div class="meta">${h.since ? `Locked <b>${h.weeks} wk</b> · streak <b>+${h.streak}%</b>` : "Lock to start earning"}<br>Properties <b>+${h.boost}%</b> · weight <b>${h.since ? w : "0"}</b></div></button>`;
+      <div class="owned">${h.prop >= 0 ? `<span><img src="${propImg(h.prop)}" alt="">${props[h.prop] ? props[h.prop].name : "Property"}</span>` : `<span class="none">No property yet</span>`}</div>
+      <div class="meta">${h.since ? `Locked <b>${h.weeks} wk</b> · streak <b>+${h.streak}%</b>` : "Lock to start earning"}<br>Property <b>+${h.boost}%</b> · weight <b>${h.since ? w : "0"}</b></div></button>`;
   }).join("");
   document.querySelectorAll(".hk").forEach(b => b.onclick = () => { const id = +b.dataset.id; selected.has(id) ? selected.delete(id) : selected.add(id); renderMine(); });
   const sel = mine.filter(h => selected.has(h.id));
@@ -404,10 +423,10 @@ $("unlockBtn").onclick = () => {
 };
 async function buy(i) {
   const id = +document.querySelector(`[data-p="${i}"]`).value;
-  const q = Math.max(1, Math.min(20, +document.querySelector(`[data-q="${i}"]`).value || 1));
-  const p = props[i];
+  const h = mine.find(x => x.id === id), c = costFor(h, i), p = props[i];
+  if (!c.ok) return;
   const btn = document.querySelector(`[data-buy="${i}"]`);
-  send(btn, "shopMsg", s => new ethers.Contract(CONFIG.REWARDS_ADDRESS, RW_ABI, s).buyProperty(id, i, q, { value: p.price * BigInt(q) }), `Built ${q} ${p.name} for Hoonker #${id}.`);
+  send(btn, "shopMsg", s => new ethers.Contract(CONFIG.REWARDS_ADDRESS, RW_ABI, s).buyProperty(id, i, { value: c.cost }), c.upgrade ? `Hoonker #${id} upgraded to ${p.name}.` : `Built ${p.name} for Hoonker #${id}.`);
 }
 $("claimBtn").onclick = () => {
   const c = claimable;
