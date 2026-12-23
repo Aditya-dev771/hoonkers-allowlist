@@ -406,7 +406,14 @@ function setAccount(a) {
   if (!account) { mine = []; renderMine(); renderShop(); return; }
   refreshAccount();
 }
-async function refreshAccount() { await Promise.all([loadMine(), loadClaims()]); }
+async function refreshAccount() {
+  if (!deployed) {   // wallet is connected, but nothing is minted yet
+    $("mine").innerHTML = '<div class="empty" style="grid-column:1/-1">Wallet connected ✓<br>Your Hoonkers will show up here after mint. Then you can lock them and give them properties.</div>';
+    $("claimInfo").textContent = "Wallet connected. Rewards start after mint, once your Hoonkers are locked for a full week.";
+    return;
+  }
+  await Promise.all([loadMine(), loadClaims()]);
+}
 
 async function send(btn, msgId, fn, okText) {
   const old = btn.textContent; btn.disabled = true; btn.textContent = "Confirm in wallet...";
@@ -451,7 +458,7 @@ if (window.ethereum && window.ethereum.on) {
 }
 (async () => {
   await loadGlobal();
-  if (deployed && window.ethereum) {
+  if (window.ethereum) {
     try { const a = await window.ethereum.request({ method: "eth_accounts" }); if (a && a[0]) setAccount(a[0]); } catch (e) {}
   }
 })();
