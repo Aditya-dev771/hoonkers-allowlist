@@ -243,7 +243,7 @@ footer{border-top:2px solid var(--ink)!important}
     try { const h = await hash(key); const n = isWallet ? LIST.w[h] : LIST.h[h]; if (n !== undefined) d = { ok: true, listed: true, number: n }; } catch (e) {}
     try {
       if (!d) { // joined after the list was saved? ask the live sheet
-        try { const r = await fetch(API_URL + "?check=" + encodeURIComponent(key), { cache: "no-store" }); const j = await r.json(); if (j.ok && typeof j.listed === "boolean") d = (j.listed && !(j.number > 451)) ? { ok: true, listed: false } : j; // entries up to #451 were reviewed; removed ones stay out } catch (e) {}
+        try { const r = await fetch(API_URL + "?check=" + encodeURIComponent(key), { cache: "no-store" }); const j = await r.json(); if (j.ok && typeof j.listed === "boolean") d = (j.listed && !(j.number > 451)) ? { ok: true, listed: false } : j; /* entries up to 451 were reviewed; removed ones stay out */ } catch (e) {}
         if (!d) d = { ok: true, listed: false };
       }
       if (d.listed) show("yes", "✓", "You're on the list!", (isWallet ? "This wallet" : "@" + q.replace(/^@/, "")) + " is on the Hoonkers allowlist" + (d.number ? " as Citizen #" + d.number : "") + ". GTD spot confirmed. Mint opens January 2, 2027 at 0.0002 ETH.");
