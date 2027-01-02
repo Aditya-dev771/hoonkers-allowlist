@@ -193,7 +193,10 @@ $("setup").onclick = () => guard($("setup"), async () => {
   const to = $("royaltyTo").value.trim(); if (!ethers.isAddress(to)) throw new Error("Royalty receiver is not a valid address.");
   if ((await nft.maxSupply()) !== 2222n) await send("Max supply 2,222", () => nft.setMaxSupply(2222));
   await send("Royalty 10%", () => nft.setRoyaltyInfo({ royaltyAddress: to, royaltyBps: 1000 }));
-  if ((await nft.provenanceHash()) !== PROVENANCE) await send("Provenance hash", () => nft.setProvenanceHash(PROVENANCE));
+  if ((await nft.provenanceHash()) !== PROVENANCE) {
+    if ((await nft.totalSupply()) > 0n) log("Provenance skipped: it can only be set before the first mint, and minting has started.");
+    else await send("Provenance hash", () => nft.setProvenanceHash(PROVENANCE));
+  }
 });
 
 $("premint").onclick = () => guard($("premint"), async () => {
