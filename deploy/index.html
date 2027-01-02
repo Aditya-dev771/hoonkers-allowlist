@@ -55,7 +55,7 @@ progress{width:100%;height:14px}
 
 <div class="card">
   <h2><span class="n">2</span>Set supply, royalty and provenance <span class="when now">Before mint</span></h2>
-  <p>Max supply 2,222. Royalty 5% to the wallet below. Provenance hash: a fingerprint of every Hoonker's art and traits, locked in before mint so everyone can check later that nothing was swapped.</p>
+  <p>Max supply 2,222. Royalty 10% to the wallet below. Provenance hash: a fingerprint of every Hoonker's art and traits, locked in before mint so everyone can check later that nothing was swapped.</p>
   <label>Royalty receiver (defaults to your wallet)</label>
   <input id="royaltyTo" placeholder="0x..." spellcheck="false">
   <button id="setup">Run the 3 setup transactions</button>
@@ -158,7 +158,7 @@ $("setup").onclick = () => guard($("setup"), async () => {
   need();
   const to = $("royaltyTo").value.trim(); if (!ethers.isAddress(to)) throw new Error("Royalty receiver is not a valid address.");
   if ((await nft.maxSupply()) !== 2222n) await send("Max supply 2,222", () => nft.setMaxSupply(2222));
-  await send("Royalty 5%", () => nft.setRoyaltyInfo({ royaltyAddress: to, royaltyBps: 500 }));
+  await send("Royalty 10%", () => nft.setRoyaltyInfo({ royaltyAddress: to, royaltyBps: 1000 }));
   if ((await nft.provenanceHash()) !== PROVENANCE) await send("Provenance hash", () => nft.setProvenanceHash(PROVENANCE));
 });
 
