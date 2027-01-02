@@ -31,6 +31,8 @@ label{display:block;font-size:13px;font-weight:800;color:var(--muted);margin:8px
 .state b{display:block;font-size:12px;color:var(--muted)}
 .warn{background:#fff3c4;border:2px solid var(--ink);border-radius:14px;padding:12px;font-size:14px;margin-bottom:18px}
 progress{width:100%;height:14px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);max-width:min(92vw,720px);background:#1f1630;color:#fff;border-radius:14px;padding:10px 14px;font-size:13.5px;box-shadow:0 6px 24px rgba(0,0,0,.25);display:none;z-index:9}
+#toast.bad{background:#b3203a}#toast.ok{background:#2f7a30}
 </style>
 </head>
 <body><div class="c">
@@ -42,6 +44,7 @@ progress{width:100%;height:14px}
   <h2><span class="n">0</span>Connect</h2>
   <p>Connect the wallet that will own the collection. It must be on Robinhood Chain (chain id 4663) with a little ETH for gas.</p>
   <button id="connect">Connect wallet</button>
+  <div id="cmsg" style="font-size:14px;font-weight:700;margin:6px 0 4px"></div>
   <label>Hoonkers contract address (filled after step 1, or paste one you already deployed)</label>
   <div class="row"><input id="addr" placeholder="0x..." spellcheck="false"><button class="ghost" id="useAddr">Load</button></div>
   <div class="state" id="state" style="margin-top:12px"></div>
@@ -90,6 +93,7 @@ progress{width:100%;height:14px}
 </div>
 
 <div class="log" id="log">Ready.</div>
+<div id="toast"></div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.4/ethers.umd.min.js"></script>
 <script>
@@ -104,7 +108,9 @@ const CHUNKS = 33;
 
 const $ = (id) => document.getElementById(id);
 let provider, signer, me, nft;
-function log(msg, cls){ const l = $("log"); const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = new Date().toLocaleTimeString() + "  " + msg; l.appendChild(d); l.scrollTop = l.scrollHeight; }
+let toastT;
+function log(msg, cls){ const t = $("toast"); t.textContent = msg; t.className = cls || ""; t.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = "none", cls === "bad" ? 12000 : 5000);
+  const l = $("log"); const d = document.createElement("div"); if (cls) d.className = cls; d.textContent = new Date().toLocaleTimeString() + "  " + msg; l.appendChild(d); l.scrollTop = l.scrollHeight; }
 function need(){ if (!signer) throw new Error("Connect your wallet first (step 0)."); if (!nft) throw new Error("Deploy or load the Hoonkers contract address first."); }
 async function send(label, fn){
   log(label + ": confirm in your wallet...");
@@ -117,20 +123,48 @@ async function send(label, fn){
 }
 async function guard(btn, f){ btn.disabled = true; try { await f(); } catch (e) { log((e.shortMessage || e.reason || e.message || String(e)).slice(0, 300), "bad"); } finally { btn.disabled = false; refresh(); } }
 
+// wallets that announce themselves (EIP-6963), for when window.ethereum is missing or taken by another extension
+const announced = [];
+window.addEventListener("eip6963:announceProvider", (e) => announced.push(e.detail));
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+const RH = { chainId: "0x1237", chainName: "Robinhood Chain", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
+  rpcUrls: ["https://rpc.mainnet.chain.robinhood.com"], blockExplorerUrls: ["https://robinhoodchain.blockscout.com"] };
+function cmsg(t, bad){ $("cmsg").textContent = t; $("cmsg").style.color = bad ? "var(--bad)" : "var(--ok)"; }
+let raw;
 $("connect").onclick = () => guard($("connect"), async () => {
-  if (!window.ethereum) throw new Error("No wallet found. Open this page in a browser with MetaMask, Rabby or Coinbase Wallet.");
-  provider = new ethers.BrowserProvider(window.ethereum);
-  await provider.send("eth_requestAccounts", []);
-  const net = await provider.getNetwork();
-  if (net.chainId !== CHAIN_ID) {
-    try { await provider.send("wallet_switchEthereumChain", [{ chainId: "0x" + CHAIN_ID.toString(16) }]); provider = new ethers.BrowserProvider(window.ethereum); }
-    catch (e) { throw new Error("Switch your wallet to Robinhood Chain (chain id 4663) and connect again."); }
+  cmsg("Connecting... check your wallet for a pop-up.");
+  raw = window.ethereum || (announced[0] && announced[0].provider);
+  if (!raw) {
+    const mobile = /Android|iPhone|iPad/i.test(navigator.userAgent);
+    const m = mobile ? "No wallet in this browser. Open the MetaMask (or Rabby / Coinbase Wallet) app, go to its Browser tab and open hoonkers.fun/deploy there."
+                     : "No wallet extension found. Install MetaMask or Rabby in this browser, unlock it, then reload this page.";
+    cmsg(m, true); throw new Error(m);
   }
+  try { await raw.request({ method: "eth_requestAccounts" }); }
+  catch (e) { const m = e.code === 4001 ? "You closed the wallet pop-up. Click Connect again and approve." : e.code === -32002 ? "Your wallet already has a request open. Open the wallet and approve it." : (e.message || "Wallet refused to connect."); cmsg(m, true); throw new Error(m); }
+  let id = await raw.request({ method: "eth_chainId" });
+  if (BigInt(id) !== CHAIN_ID) {
+    cmsg("Switching your wallet to Robinhood Chain... approve it in the wallet.");
+    try { await raw.request({ method: "wallet_switchEthereumChain", params: [{ chainId: RH.chainId }] }); }
+    catch (e) {
+      if (e.code === 4902 || /Unrecognized|not been added|Unknown chain/i.test(e.message || "")) {
+        try { await raw.request({ method: "wallet_addEthereumChain", params: [RH] }); }
+        catch (e2) { const m = "Couldn't add Robinhood Chain: " + (e2.message || e2); cmsg(m, true); throw new Error(m); }
+      } else { const m = e.code === 4001 ? "You declined the network switch. Click Connect again and approve switching to Robinhood Chain." : "Couldn't switch network: " + (e.message || e); cmsg(m, true); throw new Error(m); }
+    }
+    id = await raw.request({ method: "eth_chainId" });
+    if (BigInt(id) !== CHAIN_ID) { const m = "Your wallet is still on another network. Switch it to Robinhood Chain (4663) and click Connect again."; cmsg(m, true); throw new Error(m); }
+  }
+  provider = new ethers.BrowserProvider(raw);
   signer = await provider.getSigner(); me = await signer.getAddress();
   if (!$("royaltyTo").value) $("royaltyTo").value = me;
+  const bal = await provider.getBalance(me);
+  cmsg("Connected " + me.slice(0, 6) + "…" + me.slice(-4) + " on Robinhood Chain · " + Number(ethers.formatEther(bal)).toFixed(5) + " ETH");
   log("Connected " + me, "ok");
+  if (raw.on) { raw.on("chainChanged", () => location.reload()); raw.on("accountsChanged", () => location.reload()); }
   const saved = localStorage.getItem("hoonkers_nft"); if (saved && !$("addr").value) { $("addr").value = saved; load(saved); }
 });
+if (typeof ethers === "undefined") setTimeout(() => cmsg("The page didn't fully load (ethers library blocked). Turn off ad blockers for this page and reload.", true), 0);
 function load(a){ nft = new ethers.Contract(a, ABI, signer || provider); localStorage.setItem("hoonkers_nft", a); log("Using contract " + a); refresh(); }
 $("useAddr").onclick = () => { const a = $("addr").value.trim(); if (!ethers.isAddress(a)) return log("That is not a contract address.", "bad"); load(ethers.getAddress(a)); };
 
